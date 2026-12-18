@@ -25,6 +25,12 @@ jobs:
           echo "ANDROID_NDK_LATEST_HOME=$ANDROID_NDK_LATEST_HOME"
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/ndk" || true
 
+      - name: Install Android platform 30
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-30" "build-tools;34.0.0"
+
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
 
