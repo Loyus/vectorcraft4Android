@@ -39,7 +39,14 @@ jobs:
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
-          cargo apk build --release --target aarch64-linux-android --manifest-path apps/vectorcraft/Cargo.toml
+          set +e
+          cargo apk build --release --target aarch64-linux-android --manifest-path apps/vectorcraft/Cargo.toml 2>&1 | tee build.log
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" != "0" ]; then
+            MSG=$(grep -v '^\s*$' build.log | tail -n 45 | sed 's/%/%25/g' | sed 's/\r//g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=BUILD_LOG::${MSG}"
+            exit $RC
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
