@@ -13,6 +13,8 @@ jobs:
           targets: aarch64-linux-android
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
 
       - uses: actions/setup-java@v5
         with:
@@ -36,6 +38,7 @@ jobs:
 
       - name: Generate signing keystore
         run: |
+          rm -f apps/vectorcraft/release.keystore
           keytool -genkeypair -v -keystore apps/vectorcraft/release.keystore \
             -storepass android -keypass android -alias androiddebugkey \
             -dname "CN=Android Debug,O=Android,C=US" \
